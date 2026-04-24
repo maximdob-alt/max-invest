@@ -1,0 +1,18 @@
+.chart-widget {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.chart-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.recharts-tooltip-cursor {
+  stroke: var(--border-color);
+  stroke-dasharray: 4 4;
+}

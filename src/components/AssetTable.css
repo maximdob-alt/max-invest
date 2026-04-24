@@ -1,0 +1,129 @@
+.table-container {
+  overflow-x: auto;
+  width: 100%;
+  background: var(--bg-secondary);
+}
+
+.asset-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.asset-table th {
+  padding: 1rem 1.5rem;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--border-color);
+  background: var(--bg-tertiary);
+}
+
+.asset-table td {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.table-row {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.table-row:hover {
+  background: var(--bg-tertiary);
+}
+
+.asset-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.asset-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.125rem;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: 2px 2px 0 0 var(--border-color);
+}
+
+.asset-ticker {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.asset-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.font-medium {
+  font-weight: 600;
+}
+
+.font-bold {
+  font-weight: 800;
+}
+
+.change-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.action-btn {
+  color: var(--text-primary);
+  padding: 0.5rem;
+  border-radius: 0;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: 2px 2px 0 0 var(--border-color);
+}
+
+.action-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 0 var(--border-color);
+}
+
+.action-btn:active {
+  transform: translate(0, 0);
+  box-shadow: 0 0 0 0 var(--border-color);
+}
+
+.edit-btn { background: var(--bg-tertiary); }
+.danger-btn { background: var(--danger-bg); }
+.success-btn { background: var(--success-bg); }
+
+.edit-input {
+  width: 80px;
+  padding: 0.25rem 0.5rem;
+}
+
+.empty-state {
+  padding: 3rem;
+  text-align: center;
+  color: var(--text-secondary);
+  font-weight: 600;
+}

@@ -1,0 +1,32 @@
+.add-holding-section {
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.add-holding-form {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 150px;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.form-submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 42px; /* matches input height */
+}
