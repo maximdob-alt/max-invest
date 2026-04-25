@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Eye, Briefcase, Settings, TrendingUp, Calculator } from 'lucide-react';
 import './Sidebar.css';
 
@@ -12,7 +12,7 @@ export const Sidebar: React.FC = () => {
           <h1 className="logo-text text-gradient">Max Invest</h1>
         </div>
       </div>
-      
+
       <nav className="sidebar-nav">
         <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <LayoutDashboard size={20} />

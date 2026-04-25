@@ -14,7 +14,6 @@ export const Tools: React.FC = () => {
 
   const results = useMemo(() => {
     let currentBalance = principal;
-    let totalContributions = principal;
     const history = [];
 
     // Push year 0
@@ -28,36 +27,35 @@ export const Tools: React.FC = () => {
 
     for (let i = 1; i <= totalPeriods; i++) {
       currentBalance = currentBalance * (1 + ratePerPeriod);
-      
+
       // Add contribution at the end of period
       // If frequency is 12 (monthly), and contribution is monthly, we add it 12 times a year
       // If frequency is 1 (yearly), and contribution is monthly, we'd add 12 * contribution at end of year
       // To keep it simple, assume contribution matches frequency. So "Monthly Contribution" is actually "Period Contribution".
       // Let's explicitly calculate monthly contributions
-      const monthlyRate = (rate / 100) / 12;
-      
+
       // We will loop by month for the actual calculation to be accurate if it's monthly compounded
     }
 
     // Let's rewrite it to always compute month by month for accuracy, but compound based on frequency
     // Actually standard compound interest formula:
     // Future Value = P * (1 + r/n)^(n*t) + PMT * (((1 + r/n)^(n*t) - 1) / (r/n))
-    
+
     // For the chart, we want yearly data points
     let yearlyBalance = principal;
     let yearlyContributions = principal;
-    
+
     for (let y = 1; y <= years; y++) {
       for (let m = 1; m <= 12; m++) {
         // If compounding monthly
         if (frequency === 12) {
           yearlyBalance = yearlyBalance * (1 + (rate / 100) / 12);
         }
-        
+
         yearlyBalance += contribution;
         yearlyContributions += contribution;
       }
-      
+
       // If compounding yearly
       if (frequency === 1) {
         // Remove the monthly compounding we skipped, and do it once a year
@@ -71,7 +69,7 @@ export const Tools: React.FC = () => {
     let PMT = contribution;
     let r = rate / 100;
     let n = frequency;
-    
+
     const yearlyHistory = [];
     yearlyHistory.push({ date: 'Year 0', price: P });
 
@@ -80,23 +78,23 @@ export const Tools: React.FC = () => {
       // We'll assume the PMT matches the compound frequency for simplicity, OR we just compound monthly always.
       // The user asked for "Monthly contribution" and "Compounding frequency".
       // Let's step through it month by month.
-      
+
       let balance = P;
       let invested = P;
-      
+
       for (let m = 1; m <= t * 12; m++) {
         if (n === 12) {
           balance = balance * (1 + r / 12); // compound monthly
         }
         balance += PMT;
         invested += PMT;
-        
+
         if (n === 1 && m % 12 === 0) {
           // Compound yearly
           balance = balance * (1 + r);
         }
       }
-      
+
       yearlyHistory.push({
         date: `Year ${t}`,
         price: balance
@@ -124,13 +122,13 @@ export const Tools: React.FC = () => {
   return (
     <div className="page-container">
       <header className="page-header">
-        <motion.h1 
+        <motion.h1
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
         >
           Tools
         </motion.h1>
-        <motion.p 
+        <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.1 }}
@@ -141,31 +139,31 @@ export const Tools: React.FC = () => {
       </header>
 
       <div className="settings-content" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-        <motion.div 
-          className="glass-panel" 
+        <motion.div
+          className="glass-panel"
           style={{ padding: '2rem' }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
           <h2 style={{ marginBottom: '1.5rem', fontSize: '1.25rem' }}>Compound Interest Calculator</h2>
-          
+
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Initial Amount</label>
-              <input 
-                type="number" 
-                value={principal} 
+              <input
+                type="number"
+                value={principal}
                 onChange={(e) => setPrincipal(Number(e.target.value))}
                 style={{ width: '100%' }}
               />
             </div>
-            
+
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Monthly Contribution</label>
-              <input 
-                type="number" 
-                value={contribution} 
+              <input
+                type="number"
+                value={contribution}
                 onChange={(e) => setContribution(Number(e.target.value))}
                 style={{ width: '100%' }}
               />
@@ -173,9 +171,9 @@ export const Tools: React.FC = () => {
 
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Annual Interest Rate (%)</label>
-              <input 
-                type="number" 
-                value={rate} 
+              <input
+                type="number"
+                value={rate}
                 onChange={(e) => setRate(Number(e.target.value))}
                 style={{ width: '100%' }}
               />
@@ -183,9 +181,9 @@ export const Tools: React.FC = () => {
 
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Years to Grow</label>
-              <input 
-                type="number" 
-                value={years} 
+              <input
+                type="number"
+                value={years}
                 onChange={(e) => setYears(Number(e.target.value))}
                 style={{ width: '100%' }}
               />
@@ -193,8 +191,8 @@ export const Tools: React.FC = () => {
 
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Compounding Frequency</label>
-              <select 
-                value={frequency} 
+              <select
+                value={frequency}
                 onChange={(e) => setFrequency(Number(e.target.value))}
                 style={{ width: '100%' }}
               >
@@ -205,7 +203,7 @@ export const Tools: React.FC = () => {
           </div>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
@@ -213,7 +211,7 @@ export const Tools: React.FC = () => {
         >
           <div className="glass-panel" style={{ padding: '2rem' }}>
             <h2 style={{ marginBottom: '1.5rem', fontSize: '1.25rem' }}>Results</h2>
-            
+
             <div style={{ marginBottom: '1.5rem' }}>
               <div className="text-muted" style={{ marginBottom: '0.25rem' }}>Future Value</div>
               <div style={{ fontSize: '2.5rem', fontWeight: 700, color: 'var(--accent-primary)' }}>

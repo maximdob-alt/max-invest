@@ -1,6 +1,7 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useAppContext } from '../store/AppContext';
+import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 
 import './ChartWidget.css';
 
@@ -11,11 +12,18 @@ interface ChartWidgetProps {
   height?: number;
 }
 
-export const ChartWidget: React.FC<ChartWidgetProps> = ({ 
-  data, 
-  title, 
+const tooltipFormatter = (
+  value: ValueType,
+  name: NameType
+): [ValueType, NameType] => {
+  return [value, name ?? ''];
+};
+
+export const ChartWidget: React.FC<ChartWidgetProps> = ({
+  data,
+  title,
   color = '#6366f1',
-  height = 300 
+  height = 300
 }) => {
   const { formatCurrency } = useAppContext();
 
@@ -27,28 +35,33 @@ export const ChartWidget: React.FC<ChartWidgetProps> = ({
           <AreaChart data={data} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={color} stopOpacity={0.3}/>
-                <stop offset="95%" stopColor={color} stopOpacity={0}/>
+                <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+                <stop offset="95%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="0" vertical={false} stroke="var(--border-color)" opacity={0.2} />
-            <XAxis 
-              dataKey="date" 
+            <CartesianGrid
+              strokeDasharray="0"
+              vertical={false}
+              stroke="var(--border-color)"
+              opacity={0.2}
+            />
+            <XAxis
+              dataKey="date"
               axisLine={{ stroke: 'var(--border-color)' }}
               tickLine={{ stroke: 'var(--border-color)' }}
               tick={{ fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600 }}
               minTickGap={30}
             />
-            <YAxis 
-              axisLine={false} 
-              tickLine={false} 
+            <YAxis
+              axisLine={false}
+              tickLine={false}
               tick={{ fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600 }}
               tickFormatter={(value) => formatCurrency(value)}
               domain={['auto', 'auto']}
             />
-            <Tooltip 
-              contentStyle={{ 
-                backgroundColor: 'var(--bg-secondary)', 
+            <Tooltip
+              contentStyle={{
+                backgroundColor: 'var(--bg-secondary)',
                 borderColor: 'var(--border-color)',
                 borderRadius: '0',
                 boxShadow: '4px 4px 0 0 var(--border-color)',
@@ -57,25 +70,15 @@ export const ChartWidget: React.FC<ChartWidgetProps> = ({
               }}
               itemStyle={{ color: color }}
               labelStyle={{ color: 'var(--text-secondary)' }}
-              formatter={(value: any, name: string, props: any) => {
-                if (name === 'price') {
-                  const change = props.payload.change;
-                  if (change !== undefined) {
-                    const changeStr = change >= 0 ? `+${change.toFixed(2)}%` : `${change.toFixed(2)}%`;
-                    return [`${formatCurrency(Number(value))} (${changeStr})`, 'Value'];
-                  }
-                  return [`${formatCurrency(Number(value))}`, 'Value'];
-                }
-                return [value, name];
-              }}
+              formatter={tooltipFormatter}
             />
-            <Area 
-              type="monotone" 
-              dataKey="price"  
-              stroke={color} 
+            <Area
+              type="monotone"
+              dataKey="price"
+              stroke={color}
               strokeWidth={3}
-              fillOpacity={1} 
-              fill="url(#colorPrice)" 
+              fillOpacity={1}
+              fill="url(#colorPrice)"
             />
           </AreaChart>
         </ResponsiveContainer>
