@@ -1,7 +1,6 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useAppContext } from '../store/AppContext';
-import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 
 import './ChartWidget.css';
 
@@ -12,12 +11,6 @@ interface ChartWidgetProps {
   height?: number;
 }
 
-const tooltipFormatter = (
-  value: ValueType,
-  name: NameType
-): [ValueType, NameType] => {
-  return [value, name ?? ''];
-};
 
 export const ChartWidget: React.FC<ChartWidgetProps> = ({
   data,
@@ -70,7 +63,7 @@ export const ChartWidget: React.FC<ChartWidgetProps> = ({
               }}
               itemStyle={{ color: color }}
               labelStyle={{ color: 'var(--text-secondary)' }}
-              formatter={tooltipFormatter}
+              formatter={(value, name) => [value, name]}
             />
             <Area
               type="monotone"
