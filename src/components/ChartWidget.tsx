@@ -1,7 +1,6 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useAppContext } from '../store/AppContext';
-
 import './ChartWidget.css';
 
 interface ChartWidgetProps {
@@ -9,14 +8,16 @@ interface ChartWidgetProps {
   title?: string;
   color?: string;
   height?: number;
+  /** Unique id for the SVG linearGradient — required when multiple charts render on same page */
+  gradientId?: string;
 }
-
 
 export const ChartWidget: React.FC<ChartWidgetProps> = ({
   data,
   title,
   color = '#6366f1',
-  height = 300
+  height = 300,
+  gradientId = 'colorPrice',
 }) => {
   const { formatCurrency } = useAppContext();
 
@@ -27,8 +28,8 @@ export const ChartWidget: React.FC<ChartWidgetProps> = ({
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
             <defs>
-              <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%"  stopColor={color} stopOpacity={0.3} />
                 <stop offset="95%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
@@ -59,11 +60,11 @@ export const ChartWidget: React.FC<ChartWidgetProps> = ({
                 borderRadius: '0',
                 boxShadow: '4px 4px 0 0 var(--border-color)',
                 color: 'var(--text-primary)',
-                fontWeight: 600
+                fontWeight: 600,
               }}
-              itemStyle={{ color: color }}
+              itemStyle={{ color }}
               labelStyle={{ color: 'var(--text-secondary)' }}
-              formatter={(value, name) => [value, name]}
+              formatter={(value) => [formatCurrency(Number(value)), 'Price']}
             />
             <Area
               type="monotone"
@@ -71,7 +72,7 @@ export const ChartWidget: React.FC<ChartWidgetProps> = ({
               stroke={color}
               strokeWidth={3}
               fillOpacity={1}
-              fill="url(#colorPrice)"
+              fill={`url(#${gradientId})`}
             />
           </AreaChart>
         </ResponsiveContainer>

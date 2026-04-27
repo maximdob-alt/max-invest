@@ -1,16 +1,20 @@
+/* Load Inter font from Google Fonts — must be first */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root {
   /* Default Theme: Beige & Navy */
   --bg-primary: #F5E9D7;
   --bg-secondary: #FFFFFF;
   --bg-tertiary: #FDF9F1;
-  
+
   --text-primary: #111827;
   --text-secondary: #4B5563;
   --text-muted: #6B7280;
-  
+
   --accent-primary: #1B3A6B; /* Navy Blue */
   --accent-secondary: #2C528C;
-  --accent-glow: rgba(27, 58, 107, 0.2);
+  --accent-glow: rgba(27, 58, 107, 0.15);
+  --cursor-glow-color: rgba(27, 58, 107, 0.07);
 
   --success: #059669;
   --success-bg: rgba(5, 150, 105, 0.1);
@@ -22,27 +26,32 @@
   --border-color: #111827;
   --glass-bg: #FFFFFF;
   --glass-border: #111827;
-  
+
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  
+
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
   --radius-xl: 0px;
+
+  /* Mouse tracker — updated by JS */
+  --mouse-x: 50vw;
+  --mouse-y: 50vh;
 }
 
 [data-theme="dark"] {
   --bg-primary: #111827;
   --bg-secondary: #1F2937;
   --bg-tertiary: #374151;
-  
+
   --text-primary: #F9FAFB;
   --text-secondary: #D1D5DB;
   --text-muted: #9CA3AF;
-  
-  --accent-primary: #3B82F6; /* Bright Blue */
+
+  --accent-primary: #3B82F6;
   --accent-secondary: #60A5FA;
   --accent-glow: rgba(59, 130, 246, 0.2);
+  --cursor-glow-color: rgba(59, 130, 246, 0.06);
 
   --border-color: #4B5563;
   --glass-bg: #1F2937;
@@ -50,17 +59,18 @@
 }
 
 [data-theme="cool"] {
-  --bg-primary: #E0F2FE; /* Light Blue */
+  --bg-primary: #E0F2FE;
   --bg-secondary: #FFFFFF;
   --bg-tertiary: #F0F9FF;
-  
+
   --text-primary: #0F172A;
   --text-secondary: #334155;
   --text-muted: #64748B;
-  
-  --accent-primary: #0D9488; /* Teal */
+
+  --accent-primary: #0D9488;
   --accent-secondary: #14B8A6;
   --accent-glow: rgba(13, 148, 136, 0.2);
+  --cursor-glow-color: rgba(13, 148, 136, 0.07);
 
   --border-color: #0F172A;
   --glass-bg: #FFFFFF;
@@ -71,6 +81,10 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -93,43 +107,67 @@ button {
   background: none;
 }
 
-/* Layout */
+/* ============ CURSOR GLOW EFFECT ============ */
+#cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cursor-glow-color) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(calc(var(--mouse-x) - 300px), calc(var(--mouse-y) - 300px));
+  transition: transform 0.1s ease-out;
+  filter: blur(20px);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cursor-glow {
+    display: none;
+  }
+}
+
+/* ============ LAYOUT ============ */
 #root {
   display: flex;
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }
 
 .main-content {
   flex: 1;
   padding: 2rem;
-  margin-left: 250px; /* Sidebar width */
+  margin-left: 250px;
   max-width: calc(100vw - 250px);
+  position: relative;
+  z-index: 1;
 }
 
-/* Scrollbar styling */
+/* ============ SCROLLBAR ============ */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-
 ::-webkit-scrollbar-track {
   background: var(--bg-primary);
 }
-
 ::-webkit-scrollbar-thumb {
   background: var(--text-secondary);
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-primary);
 }
 
-/* Utilities */
+/* ============ UTILITIES ============ */
 .glass-panel {
   background: var(--glass-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  box-shadow: 4px 4px 0 0 var(--border-color); /* brutalist shadow */
+  box-shadow: 4px 4px 0 0 var(--border-color);
 }
 
 .text-gradient {
@@ -149,21 +187,26 @@ button {
 }
 
 .text-success { color: var(--success); }
-.text-danger { color: var(--danger); }
+.text-danger  { color: var(--danger); }
 .text-warning { color: var(--warning); }
-.text-muted { color: var(--text-muted); }
+.text-muted   { color: var(--text-muted); }
+.bg-success   { background: var(--success-bg); }
+.bg-danger    { background: var(--danger-bg); }
+.font-medium  { font-weight: 600; }
+.font-bold    { font-weight: 700; }
+.text-sm      { font-size: 0.875rem; }
+.mt-1         { margin-top: 0.5rem; }
 
 h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--text-primary);
 }
-
 h1 { font-size: 2.25rem; }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.25rem; }
 
-/* Forms */
+/* ============ FORMS ============ */
 input, select {
   padding: 0.5rem;
   border: 1px solid var(--border-color);
@@ -176,6 +219,7 @@ input:focus, select:focus {
   outline: 2px solid var(--accent-primary);
 }
 
+/* ============ BUTTONS ============ */
 .btn-primary {
   background: var(--accent-primary);
   color: var(--text-primary);
@@ -200,5 +244,113 @@ input:focus, select:focus {
   box-shadow: 0 0 0 0 var(--border-color);
 }
 
-/* Load Inter font from Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* ============ SCROLL REVEAL ANIMATIONS ============ */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.scroll-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============ SKELETON LOADING ============ */
+@keyframes skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-tertiary) 25%,
+    var(--bg-secondary) 50%,
+    var(--bg-tertiary) 75%
+  );
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.4s infinite linear;
+  border-radius: 2px;
+}
+
+.skeleton-text {
+  height: 1em;
+  margin-bottom: 0.5rem;
+  border-radius: 2px;
+}
+.skeleton-text.w-full { width: 100%; }
+.skeleton-text.w-3-4  { width: 75%; }
+.skeleton-text.w-1-2  { width: 50%; }
+.skeleton-text.w-1-4  { width: 25%; }
+
+.skeleton-chart {
+  width: 100%;
+  border-radius: 2px;
+}
+
+/* ============ SPINNING ICON ============ */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+/* ============ PAGE CONTAINERS ============ */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-bottom: 3rem;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.section-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* ============ TOOLTIP ============ */
+[data-tooltip] {
+  position: relative;
+  cursor: help;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: var(--bg-secondary);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 100;
+  border: 1px solid var(--border-color);
+  box-shadow: 2px 2px 0 0 var(--border-color);
+}
+[data-tooltip]:hover::after {
+  opacity: 1;
+}

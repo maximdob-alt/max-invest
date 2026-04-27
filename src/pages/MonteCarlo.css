@@ -1,0 +1,123 @@
+.monte-carlo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ============ INPUT PANEL ============ */
+.mc-inputs {
+  padding: 2rem;
+}
+
+.mc-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .mc-form { grid-template-columns: 1fr; }
+}
+
+.mc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.mc-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.mc-run-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  padding: 0.75rem 2rem;
+  font-weight: 700;
+  width: 100%;
+  justify-content: center;
+}
+
+.mc-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-top: 1rem;
+}
+
+.mc-disclaimer {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 1rem;
+  padding: 0.5rem;
+  border-left: 3px solid var(--border-color);
+}
+
+/* ============ RESULTS ============ */
+.mc-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Stats grid */
+.mc-stats {
+  padding: 1.5rem;
+}
+
+.mc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .mc-stat-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .mc-stat-grid { grid-template-columns: 1fr; }
+}
+
+.mc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+.mc-stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Fan chart */
+.mc-chart {
+  padding: 1.5rem;
+}
+
+.mc-chart-legend {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
