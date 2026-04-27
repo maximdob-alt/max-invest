@@ -3,10 +3,12 @@ import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { useAppContext } from '../store/AppContext';
 import { AssetTable } from '../components/AssetTable';
+import { useScrollAnimation } from '../utils/useScrollAnimation';
 import './Portfolio.css';
 
 export const Portfolio: React.FC = () => {
   const { portfolio, addPortfolioItem, isLoading } = useAppContext();
+  const scrollRef = useScrollAnimation(100);
   
   const [ticker, setTicker] = useState('');
   const [shares, setShares] = useState('');
@@ -33,7 +35,7 @@ export const Portfolio: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container" ref={scrollRef}>
       <header className="page-header">
         <div>
           <motion.h1 
@@ -53,7 +55,7 @@ export const Portfolio: React.FC = () => {
         </div>
       </header>
 
-      <div className="add-holding-section glass-panel">
+      <div className="add-holding-section glass-panel scroll-reveal">
         <h2 className="section-title">Add New Holding</h2>
         <form className="add-holding-form" onSubmit={handleAddSubmit}>
           <div className="form-group">
@@ -94,7 +96,7 @@ export const Portfolio: React.FC = () => {
         {error && <div className="text-danger mt-1">{error}</div>}
       </div>
 
-      <div className="holdings-section">
+      <div className="holdings-section scroll-reveal">
         <h2 className="section-title">Your Holdings</h2>
         <AssetTable assets={portfolio} isPortfolio={true} />
       </div>

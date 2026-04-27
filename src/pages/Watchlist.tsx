@@ -3,9 +3,11 @@ import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { useAppContext } from '../store/AppContext';
 import { AssetTable } from '../components/AssetTable';
+import { useScrollAnimation } from '../utils/useScrollAnimation';
 
 export const Watchlist: React.FC = () => {
   const { watchlist, addWatchlistItem, isLoading } = useAppContext();
+  const scrollRef = useScrollAnimation(100);
   const [ticker, setTicker] = useState('');
   const [error, setError] = useState('');
 
@@ -23,7 +25,7 @@ export const Watchlist: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container" ref={scrollRef}>
       <header className="page-header">
         <div>
           <motion.h1 
@@ -43,7 +45,7 @@ export const Watchlist: React.FC = () => {
         </div>
       </header>
 
-      <div className="add-holding-section glass-panel">
+      <div className="add-holding-section glass-panel scroll-reveal">
         <h2 className="section-title">Add Ticker</h2>
         <form className="add-holding-form" onSubmit={handleAddSubmit}>
           <div className="form-group">
@@ -63,7 +65,7 @@ export const Watchlist: React.FC = () => {
         {error && <div className="text-danger mt-1">{error}</div>}
       </div>
 
-      <div className="holdings-section">
+      <div className="holdings-section scroll-reveal">
         <AssetTable assets={watchlist} isPortfolio={false} />
       </div>
     </div>

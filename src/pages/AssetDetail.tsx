@@ -7,6 +7,7 @@ import { ValuationEngine } from '../engine/ValuationEngine';
 import { ChartWidget } from '../components/ChartWidget';
 import { stockApi } from '../api/stockApi';
 import type { DetailedMetrics } from '../api/stockApi';
+import { useScrollAnimation } from '../utils/useScrollAnimation';
 import { formatCompact, formatPercent, formatNumber } from '../utils/formatNumber';
 import './AssetDetail.css';
 
@@ -56,6 +57,7 @@ export const AssetDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { portfolio, watchlist, formatCurrency } = useAppContext();
+  const scrollRef = useScrollAnimation(100);
 
   const [range, setRange]               = useState<TimeRange>('1M');
   const [chartData, setChartData]       = useState<{ date: string; price: number }[]>([]);
@@ -180,7 +182,7 @@ export const AssetDetail: React.FC = () => {
   const mi = valuation?.modelInputs;
 
   return (
-    <div className="page-container">
+    <div className="page-container" ref={scrollRef}>
       <button className="back-btn flex-center" onClick={() => navigate(-1)}>
         <ArrowLeft size={18} />
         <span>Back</span>
@@ -208,7 +210,7 @@ export const AssetDetail: React.FC = () => {
       </motion.header>
 
       {/* Chart */}
-      <div className="chart-section glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="chart-section glass-panel scroll-reveal" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div className="chart-controls flex-between">
           <h2 className="section-title" style={{ margin: 0 }}>Price History</h2>
           <div className="range-selector">
@@ -251,7 +253,7 @@ export const AssetDetail: React.FC = () => {
         )}
       </div>
 
-      <div className="details-grid">
+      <div className="details-grid scroll-reveal">
         {/* AI Valuation Card */}
         <motion.div
           ref={valuationRef}

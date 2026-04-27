@@ -1,5 +1,45 @@
-const BASE_URL = 'https://corsproxy.io/?https://query1.finance.yahoo.com/v8/finance/chart';
-const SUMMARY_URL = 'https://corsproxy.io/?https://query2.finance.yahoo.com/v10/finance/quoteSummary';
+/**
+ * Robust fetch utility that tries multiple proxies if one fails.
+ * Yahoo Finance is often aggressive with blocking, so fallbacks are essential.
+ */
+const PROXIES = [
+  (url: string) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  (url: string) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url: string) => `https://cors-anywhere.herokuapp.com/${url}`, // Often needs manual activation, but good as last resort
+];
+
+async function fetchWithFallback(targetUrl: string): Promise<any> {
+  let lastError: Error | null = null;
+
+  // Try each proxy in order
+  for (const proxyFn of PROXIES) {
+    try {
+      const url = proxyFn(targetUrl);
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'application/json',
+        }
+      });
+      
+      if (response.ok) {
+        return await response.json();
+      }
+      
+      if (response.status === 403 || response.status === 429) {
+        console.warn(`Proxy ${url} blocked or rate-limited. Trying next...`);
+        continue;
+      }
+    } catch (err: any) {
+      lastError = err;
+      continue;
+    }
+  }
+
+  throw lastError || new Error(`Failed to fetch data from all proxies for ${targetUrl}`);
+}
+
+const BASE_URL = 'https://query2.finance.yahoo.com/v8/finance/chart';
+const SUMMARY_URL = 'https://query2.finance.yahoo.com/v10/finance/quoteSummary';
 
 export interface StockQuote {
   c: number;   // Current price
@@ -19,58 +59,34 @@ export interface StockCandle {
 }
 
 export interface DetailedMetrics {
-  // Valuation
   peRatio: number | null;
   forwardPE: number | null;
   pegRatio: number | null;
   priceToBook: number | null;
   priceToSales: number | null;
-
-  // Earnings
   epsTTM: number | null;
-  epsGrowthYoY: number | null;   // as a decimal e.g. 0.12 = 12%
-
-  // Company size
+  epsGrowthYoY: number | null;
   marketCap: number | null;
   enterpriseValue: number | null;
-
-  // Dividends
-  dividendYield: number | null;  // as decimal e.g. 0.015 = 1.5%
+  dividendYield: number | null;
   payoutRatio: number | null;
-
-  // Health
   debtToEquity: number | null;
   currentRatio: number | null;
-
-  // Growth
-  revenueGrowthYoY: number | null;  // as decimal
-  profitMargin: number | null;       // as decimal
-
-  // Risk / Trading
+  revenueGrowthYoY: number | null;
+  profitMargin: number | null;
   beta: number | null;
   avgVolume: number | null;
-  shortFloatPercent: number | null;  // as decimal
-
-  // ETF-specific
+  shortFloatPercent: number | null;
   netAssets: number | null;
-  expenseRatio: number | null;   // as decimal
+  expenseRatio: number | null;
   numberOfHoldings: number | null;
-  distributionYield: number | null;  // as decimal
-
-  // Sentiment proxy
+  distributionYield: number | null;
   recentHeadlines: string[];
 }
 
 export const stockApi = {
-  /**
-   * Fetches the current quote and basic profile info using a minimal 1d range.
-   */
   async getQuoteAndProfile(symbol: string): Promise<StockQuote> {
-    const response = await fetch(`${BASE_URL}/${symbol}?interval=1d&range=1d`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch data for ${symbol}`);
-    }
-    const data = await response.json();
+    const data = await fetchWithFallback(`${BASE_URL}/${symbol}?interval=1d&range=1d`);
     const result = data.chart?.result?.[0];
 
     if (!result) {
@@ -98,34 +114,26 @@ export const stockApi = {
     };
   },
 
-  /**
-   * Fetches historical candle data for charting.
-   */
   async getHistoricalData(symbol: string, rangeStr: string): Promise<StockCandle> {
     const { interval, range } = this._getRangeParams(rangeStr);
+    try {
+      const data = await fetchWithFallback(`${BASE_URL}/${symbol}?interval=${interval}&range=${range}`);
+      const result = data.chart?.result?.[0];
 
-    const response = await fetch(`${BASE_URL}/${symbol}?interval=${interval}&range=${range}`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch historical data for ${symbol}`);
+      if (!result || !result.timestamp || !result.indicators?.quote?.[0]?.close) {
+        return { c: [], t: [], s: 'no_data' };
+      }
+
+      return {
+        t: result.timestamp,
+        c: result.indicators.quote[0].close,
+        s: 'ok',
+      };
+    } catch {
+      return { c: [], t: [], s: 'error' };
     }
-    const data = await response.json();
-    const result = data.chart?.result?.[0];
-
-    if (!result || !result.timestamp || !result.indicators?.quote?.[0]?.close) {
-      return { c: [], t: [], s: 'no_data' };
-    }
-
-    return {
-      t: result.timestamp,
-      c: result.indicators.quote[0].close,
-      s: 'ok',
-    };
   },
 
-  /**
-   * Fetches detailed fundamental and trading metrics from quoteSummary endpoint.
-   * Returns nulls for any field that isn't available.
-   */
   async getDetailedMetrics(symbol: string): Promise<DetailedMetrics> {
     const modules = [
       'summaryDetail',
@@ -148,11 +156,7 @@ export const stockApi = {
     };
 
     try {
-      const url = `${SUMMARY_URL}/${symbol}?modules=${modules}&crumb=`;
-      const response = await fetch(url);
-      if (!response.ok) return empty;
-
-      const data = await response.json();
+      const data = await fetchWithFallback(`${SUMMARY_URL}/${symbol}?modules=${modules}`);
       const r = data.quoteSummary?.result?.[0];
       if (!r) return empty;
 
@@ -160,11 +164,11 @@ export const stockApi = {
       const fd = r.financialData || {};
       const ks = r.defaultKeyStatistics || {};
 
-      const safeRaw = (obj: Record<string, unknown>, key: string): number | null => {
-        const v = (obj[key] as { raw?: number } | number | null | undefined);
+      const safeRaw = (obj: any, key: string): number | null => {
+        const v = obj[key];
         if (v === null || v === undefined) return null;
         if (typeof v === 'number') return v;
-        if (typeof v === 'object' && v !== null && typeof (v as {raw?: number}).raw === 'number') return (v as {raw: number}).raw;
+        if (typeof v === 'object' && typeof v.raw === 'number') return v.raw;
         return null;
       };
 
@@ -174,32 +178,23 @@ export const stockApi = {
         pegRatio: safeRaw(ks, 'pegRatio'),
         priceToBook: safeRaw(ks, 'priceToBook'),
         priceToSales: safeRaw(ks, 'priceToSalesTrailing12Months'),
-
         epsTTM: safeRaw(ks, 'trailingEps'),
         epsGrowthYoY: safeRaw(ks, 'earningsQuarterlyGrowth'),
-
         marketCap: safeRaw(sd, 'marketCap'),
         enterpriseValue: safeRaw(ks, 'enterpriseValue'),
-
         dividendYield: safeRaw(sd, 'dividendYield'),
         payoutRatio: safeRaw(sd, 'payoutRatio'),
-
         debtToEquity: safeRaw(fd, 'debtToEquity'),
         currentRatio: safeRaw(fd, 'currentRatio'),
-
         revenueGrowthYoY: safeRaw(fd, 'revenueGrowth'),
         profitMargin: safeRaw(fd, 'profitMargins'),
-
         beta: safeRaw(sd, 'beta'),
         avgVolume: safeRaw(sd, 'averageVolume'),
         shortFloatPercent: safeRaw(ks, 'shortPercentOfFloat'),
-
-        // ETF-specific — will be null for stocks
         netAssets: safeRaw(ks, 'totalAssets'),
         expenseRatio: safeRaw(ks, 'annualReportExpenseRatio'),
-        numberOfHoldings: null,  // Not available from quoteSummary without etfHoldings module
+        numberOfHoldings: null,
         distributionYield: safeRaw(sd, 'yield'),
-
         recentHeadlines: [],
       };
     } catch {

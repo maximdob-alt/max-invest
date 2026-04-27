@@ -173,7 +173,7 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="dashboard-content">
+      <div className="dashboard-content scroll-reveal">
         <div className="chart-section glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div className="chart-controls flex-between">
             <h2 className="section-title" style={{ margin: 0 }}>Performance History</h2>
